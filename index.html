@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profil Antropometri Kanak-kanak PCF</title>
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
     body { background-color: #f0f4f8; color: #1e293b; padding: 20px; }
@@ -169,7 +169,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://google.com";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzU8gHEbdXlaJjvixn-3IIj4p25ds__Qjs6VZA4kVT1v2y0RsxXjp2JOhEgMJH_ra3IEQ/exec";
     let semuaData = [];
     let objGrafBerat = null, objGrafTinggi = null, objGrafBmi = null;
 
@@ -295,7 +295,7 @@
           labels: label.length ? label : ['Tiada Data'],
           datasets: [{
             label: 'Bilangan Kanak-kanak',
-            data: nilai.length ? nilai :,
+            data: nilai.length ? nilai : new Array(0),
             backgroundColor: warna.length ? warna : ['#cbd5e1'],
             borderRadius: jenisGraf === 'bar' ? 6 : 0,
             borderWidth: 1

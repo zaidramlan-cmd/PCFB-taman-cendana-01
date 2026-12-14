@@ -46,6 +46,8 @@
     .form-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
     .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
     .modal-footer { margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px; }
+    .nama-klik { color: #0284c7; cursor: pointer; text-decoration: underline; }
+    .nama-klik:hover { color: #0369a1; }
   </style>
 </head>
 
@@ -165,6 +167,27 @@
           <button type="submit" class="btn" style="background:#0284c7;color:white;">Simpan ke Google Sheets</button>
         </div>
       </form>
+    </div>
+  </div>
+  <div class="modal" id="modal-profil">
+    <div class="modal-content" style="max-width: 900px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="profil-nama" style="color: #0f172a; font-size: 18px;">Nama Kanak-kanak</h3>
+          <p id="profil-info" style="font-size: 12px; color: #64748b; margin-top: 2px;">Info</p>
+        </div>
+        <button onclick="tutupModalProfil()" style="border:none;background:none;font-size:22px;cursor:pointer;">&times;</button>
+      </div>
+      <div class="chart-grid" style="margin-bottom: 0;">
+        <div class="chart-box" style="border: 1px solid #e2e8f0;">
+          <h3>1. Berat untuk Umur</h3>
+          <div class="canvas-wrap"><canvas id="graf-ind-berat"></canvas></div>
+        </div>
+        <div class="chart-box" style="border: 1px solid #e2e8f0;">
+          <h3>2. Tinggi untuk Umur</h3>
+          <div class="canvas-wrap"><canvas id="graf-ind-tinggi"></canvas></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -362,7 +385,7 @@
               <tr>
                 <td>${d.tahun}</td>
                 <td><strong>${d.zon}</strong></td>
-                <td><strong>${d.nama}</strong></td>
+                <td><strong class="nama-klik" onclick="bukaProfil('${(d.mykid || d.nama || '').replace(/'/g, "\\'")}')">${d.nama}</strong></td>
                 <td>${d.mykid}</td>
                 <td>${d.etnik}</td>
                 <td>${d.jantina}</td>
@@ -464,6 +487,95 @@
     }
 
     muatData();
+        let objGrafIndBerat = null, objGrafIndTinggi = null;
+
+    function tutupModalProfil() {
+      document.getElementById("modal-profil").style.display = "none";
+    }
+
+    function bukaProfil(idKunci) {
+      if (!idKunci) return;
+      const kunci = idKunci.trim().toLowerCase();
+
+      const rekodAnak = semuaData.filter(d => {
+        const idSemasa = (d.mykid || d.nama || "").trim().toLowerCase();
+        return idSemasa === kunci && adalahRekodSah(d);
+      });
+
+      if (rekodAnak.length === 0) {
+        alert("Tiada rekod timbangan sah untuk dipaparkan bagi kanak-kanak ini.");
+        return;
+      }
+
+      rekodAnak.sort((a, b) => nilaiTarikh(a.tarikhTimbang) - nilaiTarikh(b.tarikhTimbang));
+
+      const infoUtama = rekodAnak[rekodAnak.length - 1];
+      document.getElementById("profil-nama").textContent = infoUtama.nama || "-";
+      document.getElementById("profil-info").textContent = 
+        `No. MYKID: ${infoUtama.mykid || '-'} • Zon: ${infoUtama.zon || '-'} • Jantina: ${infoUtama.jantina || '-'} (${rekodAnak.length} rekod)`;
+
+      const labelUmur = rekodAnak.map(r => r.umur ? r.umur.toString().trim() : (r.tarikhTimbang || '-'));
+      const dataBerat = rekodAnak.map(r => parseFloat(r.berat) || null);
+      const dataTinggi = rekodAnak.map(r => parseFloat(r.tinggi) || null);
+
+      document.getElementById("modal-profil").style.display = "flex";
+
+      if (objGrafIndBerat) objGrafIndBerat.destroy();
+      if (objGrafIndTinggi) objGrafIndTinggi.destroy();
+
+      const ctxB = document.getElementById("graf-ind-berat").getContext("2d");
+      objGrafIndBerat = new Chart(ctxB, {
+        type: "line",
+        data: {
+          labels: labelUmur,
+          datasets: [{
+            label: "Berat (kg)",
+            data: dataBerat,
+            borderColor: "#10b981",
+            backgroundColor: "rgba(16, 185, 129, 0.15)",
+            borderWidth: 3,
+            pointRadius: 5,
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { title: { display: true, text: "Umur" } },
+            y: { title: { display: true, text: "Berat (kg)" } }
+          }
+        }
+      });
+
+      const ctxT = document.getElementById("graf-ind-tinggi").getContext("2d");
+      objGrafIndTinggi = new Chart(ctxT, {
+        type: "line",
+        data: {
+          labels: labelUmur,
+          datasets: [{
+            label: "Tinggi (cm)",
+            data: dataTinggi,
+            borderColor: "#8b5cf6",
+            backgroundColor: "rgba(139, 92, 246, 0.15)",
+            borderWidth: 3,
+            pointRadius: 5,
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { title: { display: true, text: "Umur" } },
+            y: { title: { display: true, text: "Tinggi (cm)" } }
+          }
+        }
+      });
+    }
+
   </script>
 </body>
 </html>

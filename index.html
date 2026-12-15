@@ -26,7 +26,7 @@
     .filter-bar { display: flex; gap: 12px; margin-bottom: 15px; flex-wrap: wrap; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
     .filter-bar input, .filter-bar select { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #f8fafc; }
     .filter-bar input { flex: 2; min-width: 250px; }
-    .filter-bar select { flex: 1; min-width: 150px; }
+    .filter-bar select { flex: 1; min-width: 120px; }
     .info-had { font-size: 12px; color: #64748b; margin-bottom: 8px; }
     .table-wrap { overflow-x: auto; background: white; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); max-height: 550px; }
     table { width: 100%; border-collapse: collapse; white-space: nowrap; }
@@ -101,6 +101,8 @@
       <input type="text" id="carian" placeholder="Cari Nama, No. MYKID, atau ZON..." oninput="paparJadual()">
       <select id="tapis-zon" onchange="paparJadual()"><option value="Semua">Semua Zon</option></select>
       <select id="tapis-tahun" onchange="paparJadual()"><option value="Semua">Semua Tahun</option></select>
+      <select id="tapis-berat" onchange="paparJadual()"><option value="Semua">Semua Status Berat</option></select>
+      <select id="tapis-tinggi" onchange="paparJadual()"><option value="Semua">Semua Status Tinggi</option></select>
       <select id="tapis-bmi" onchange="paparJadual()"><option value="Semua">Semua Status BMI</option></select>
     </div>
 
@@ -222,14 +224,18 @@
     }
 
     function isiPilihanPenapis() {
-      const setZon = new Set(), setTahun = new Set(), setBmi = new Set();
+      const setZon = new Set(), setTahun = new Set(), setBerat = new Set(), setTinggi = new Set(), setBmi = new Set();
       semuaData.forEach(d => {
         if (d.zon) setZon.add(d.zon);
         if (d.tahun) setTahun.add(d.tahun);
+        if (d.statusBerat) setBerat.add(d.statusBerat);
+        if (d.statusTinggi) setTinggi.add(d.statusTinggi);
         if (d.statusBmi) setBmi.add(d.statusBmi);
       });
       kemasKiniSelect("tapis-zon", setZon, "Semua Zon");
       kemasKiniSelect("tapis-tahun", setTahun, "Semua Tahun");
+      kemasKiniSelect("tapis-berat", setBerat, "Semua Status Berat");
+      kemasKiniSelect("tapis-tinggi", setTinggi, "Semua Status Tinggi");
       kemasKiniSelect("tapis-bmi", setBmi, "Semua Status BMI");
     }
 
@@ -345,6 +351,8 @@
       const cari = document.getElementById("carian").value.toLowerCase();
       const fZon = document.getElementById("tapis-zon").value;
       const fTahun = document.getElementById("tapis-tahun").value;
+      const fBerat = document.getElementById("tapis-berat").value;
+      const fTinggi = document.getElementById("tapis-tinggi").value;
       const fBmi = document.getElementById("tapis-bmi").value;
       const tbody = document.getElementById("senarai-rekod");
 
@@ -360,9 +368,11 @@
                           (d.zon || "").toLowerCase().includes(cari);
         const padanZon = fZon === "Semua" || d.zon === fZon;
         const padanTahun = fTahun === "Semua" || d.tahun === fTahun;
+        const padanBerat = fBerat === "Semua" || d.statusBerat === fBerat;
+        const padanTinggi = fTinggi === "Semua" || d.statusTinggi === fTinggi;
         const padanBmi = fBmi === "Semua" || d.statusBmi === fBmi;
 
-        if (padanCari && padanZon && padanTahun && padanBmi) {
+        if (padanCari && padanZon && padanTahun && padanBerat && padanTinggi && padanBmi) {
           kiraPaparan++;
 
           if (adalahRekodSah(d)) {
